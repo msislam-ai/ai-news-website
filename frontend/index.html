@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>সর্বশেষ সংবাদ</title>
+<style>
+body { font-family: Arial; background:#f4f4f4; padding:20px; max-width:900px; margin:auto; }
+.news { background:#fff; padding:15px; margin-bottom:15px; cursor:pointer; border-radius:6px; box-shadow:0 2px 5px rgba(0,0,0,0.1); transition:0.2s; }
+.news:hover { background:#f0f0f0; }
+.news h3 { margin:0 0 10px; font-size:18px; }
+.news p { color:#555; font-size:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<h2>সর্বশেষ সংবাদ</h2>
+<div id="news">Loading...</div>
+
+<script>
+async function loadNews() {
+  const container = document.getElementById("news");
+  try {
+    const res = await fetch("http://localhost:3001/rss");
+    const items = await res.json();
+
+    container.innerHTML = "";
+    items.slice(0, 8).forEach(item => {
+      const div = document.createElement("div");
+      div.className = "news";
+      div.innerHTML = `<h3>${item.title}</h3><p>${item.description}</p>`;
+      div.onclick = () => {
+        localStorage.setItem("article", JSON.stringify({
+          title: item.title,
+          description: item.description
+        }));
+        window.location.href = "article.html";
+      };
+      container.appendChild(div);
+    });
+
+  } catch(err) {
+    console.error("Failed to load news:", err);
+    container.innerText = "Failed to load news.";
+  }
+}
+
+loadNews();
+</script>
+</body>
+</html>

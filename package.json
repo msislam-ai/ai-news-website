@@ -1,0 +1,11 @@
+{
+  "name": "rss-ai-news",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "concurrently \"node rss-backend/server.js\" \"node ai-backend/server.js\" \"node scrape-backend/server.js\""
+  },
+  "dependencies": {
+    "concurrently": "^8.0.0"
+  }
+}

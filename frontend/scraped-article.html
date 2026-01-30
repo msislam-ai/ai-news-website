@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Full Article</title>
+<style>
+body { font-family: Arial; max-width: 800px; margin:auto; padding:20px; background:#f9f9f9; }
+h1 { margin-bottom:20px; }
+#content { background:#fff; padding:20px; border-radius:6px; line-height:1.8; color:#333; }
+.source { margin-top:30px; font-size:14px; }
+</style>
+</head>
+<body>
+
+<h1 id="title">Loading title...</h1>
+<div id="content">Loading article...</div>
+<div class="source">
+🔗 মূল উৎস: <a id="link" target="_blank">Read original article</a>
+</div>
+
+<script>
+const container = document.getElementById("content");
+const titleEl = document.getElementById("title");
+const linkEl = document.getElementById("link");
+
+const data = JSON.parse(localStorage.getItem("scrapedArticle"));
+if(!data){
+  container.innerText = "No article data found.";
+  titleEl.innerText = "No Article";
+  linkEl.href = "#";
+}else{
+  titleEl.innerText = data.title || "No title";
+  container.innerText = data.description || "No description";
+  linkEl.href = data.link || "#";
+}
+</script>
+
+</body>
+</html>

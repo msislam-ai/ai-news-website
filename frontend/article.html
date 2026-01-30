@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>পূর্ণ নিবন্ধ</title>
+<style>
+body { font-family: Arial; max-width:800px; margin:auto; padding:20px; background:#f9f9f9; }
+h1 { margin-bottom:20px; }
+#content { background:#fff; padding:20px; border-radius:6px; line-height:1.8; color:#333; }
+.loading { color: #888; font-style: italic; }
+.error { color: red; font-weight: bold; }
+p { margin-bottom: 15px; }
+</style>
+</head>
+<body>
+
+<h1 id="title">Loading title...</h1>
+<div id="content" class="loading">Generating article...</div>
+
+<script>
+async function loadArticle() {
+  const container = document.getElementById("content");
+  const titleEl = document.getElementById("title");
+
+  const data = JSON.parse(localStorage.getItem("article"));
+  if(!data) {
+    container.classList.remove("loading");
+    container.classList.add("error");
+    container.innerText = "কোনও নিবন্ধ পাওয়া যায়নি।";
+    titleEl.innerText = "No Article Found";
+    return;
+  }
+
+  titleEl.innerText = data.title || "শিরোনাম নেই";
+
+  try {
+    const response = await fetch("http://localhost:3002/expand", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: data.title, summary: data.description })
+    });
+
+    if(!response.ok) throw new Error("Server error");
+
+    const result = await response.json();
+    container.classList.remove("loading");
+    const paragraphs = (result.fullArticle || "কোনও নিবন্ধ তৈরি করা যায়নি।").split(/\n+/);
+    container.innerHTML = paragraphs.map(p => `<p>${p.trim()}</p>`).join("");
+
+  } catch(err) {
+    console.error(err);
+    container.classList.remove("loading");
+    container.classList.add("error");
+    container.innerText = "দুঃখিত, নিবন্ধ তৈরি করতে ব্যর্থ হয়েছে।";
+  }
+}
+
+loadArticle();
+</script>
+</body>
+</html>
